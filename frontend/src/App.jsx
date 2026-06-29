@@ -19,8 +19,9 @@ import {
 import confetti from 'canvas-confetti';
 
 // Configurable constants
-const WS_URL = `ws://${window.location.host}/ws`;
-const API_URL = `http://${window.location.host}/api`;
+const isHttps = window.location.protocol === 'https:';
+const WS_URL = `${isHttps ? 'wss' : 'ws'}://${window.location.host}/ws`;
+const API_URL = `${isHttps ? 'https' : 'http'}://${window.location.host}/api`;
 
 export default function App() {
   const [matches, setMatches] = useState([]);
