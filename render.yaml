@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: worldcup-2026-tracker
+    runtime: go
+    buildCommand: cd frontend && npm install && npm run build && cd .. && go build -o worldcup main.go
+    startCommand: ./worldcup
