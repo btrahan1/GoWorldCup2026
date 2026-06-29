@@ -35,6 +35,7 @@ export default function App() {
   const [toast, setToast] = useState(null);
   const [lightMode, setLightMode] = useState(false);
   const [connections, setConnections] = useState([]);
+  const [headerCollapsed, setHeaderCollapsed] = useState(false);
 
   const ws = useRef(null);
   const bracketRef = useRef(null);
@@ -334,73 +335,95 @@ export default function App() {
         </div>
       )}
 
+      {headerCollapsed && (
+        <button 
+          onClick={() => setHeaderCollapsed(false)}
+          className="fixed top-3 right-4 z-50 bg-soccer-card border border-soccer-border px-3 py-1.5 rounded-lg text-xs font-bold text-soccer-gold hover:bg-soccer-dark transition flex items-center gap-1 shadow-xl"
+          title="Expand Header"
+        >
+          <span>Expand Header</span>
+          <ChevronRight className="w-3.5 h-3.5 rotate-90" />
+        </button>
+      )}
+
       {/* Header */}
-      <header className="bg-soccer-card/85 backdrop-blur-md border-b border-soccer-border sticky top-0 z-40 px-4 py-3 md:py-4 transition-colors duration-300">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div className="flex items-center space-x-3">
-            <div className="bg-gradient-to-tr from-soccer-gold to-yellow-500 p-2 rounded-lg text-gray-900 shadow-lg shadow-soccer-gold/20">
-              <Trophy className="w-7 h-7" />
-            </div>
-            <div>
-              <div className="flex items-center space-x-2">
-                <h1 className="text-xl md:text-2xl font-black tracking-tight text-soccer-muted m-0 !text-soccer-gold">FIFA WORLD CUP 2026</h1>
-                <span className="bg-soccer-live/10 text-soccer-live text-[10px] font-extrabold px-1.5 py-0.5 rounded-full flex items-center space-x-1 animate-pulse border border-soccer-live/20">
-                  <span className="w-1.5 h-1.5 bg-soccer-live rounded-full" />
-                  <span>LIVE TRACKER</span>
-                </span>
+      {!headerCollapsed && (
+        <header className="bg-soccer-card/85 backdrop-blur-md border-b border-soccer-border sticky top-0 z-40 px-4 py-3 md:py-4 transition-colors duration-300">
+          <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div className="flex items-center space-x-3">
+              <div className="bg-gradient-to-tr from-soccer-gold to-yellow-500 p-2 rounded-lg text-gray-900 shadow-lg shadow-soccer-gold/20">
+                <Trophy className="w-7 h-7" />
               </div>
-              <p className="text-xs text-soccer-muted font-medium">Knockout Phase Standings & Real-Time Scores</p>
+              <div>
+                <div className="flex items-center space-x-2">
+                  <h1 className="text-xl md:text-2xl font-black tracking-tight text-soccer-muted m-0 !text-soccer-gold">FIFA WORLD CUP 2026</h1>
+                  <span className="bg-soccer-live/10 text-soccer-live text-[10px] font-extrabold px-1.5 py-0.5 rounded-full flex items-center space-x-1 animate-pulse border border-soccer-live/20">
+                    <span className="w-1.5 h-1.5 bg-soccer-live rounded-full" />
+                    <span>LIVE TRACKER</span>
+                  </span>
+                </div>
+                <p className="text-xs text-soccer-muted font-medium">Knockout Phase Standings & Real-Time Scores</p>
+              </div>
+            </div>
+
+            <div className="flex items-center flex-wrap gap-2 md:gap-3">
+              {/* Status indicator */}
+              <div className="flex items-center space-x-1.5 bg-soccer-dark/50 border border-soccer-border px-3 py-1.5 rounded-lg text-xs">
+                <span className={`w-2 h-2 rounded-full ${connected ? 'bg-soccer-accent' : 'bg-soccer-live'}`} />
+                <span className="text-soccer-muted font-medium">{connected ? 'Live Connected' : 'Connecting...'}</span>
+              </div>
+
+              {/* Sound Toggle */}
+              <button 
+                onClick={() => setSoundEnabled(!soundEnabled)}
+                className="p-2.5 rounded-lg bg-soccer-dark border border-soccer-border hover:bg-soccer-card transition text-soccer-muted"
+                title="Toggle sound effects"
+              >
+                {soundEnabled ? <Volume2 className="w-4 h-4 text-soccer-accent" /> : <VolumeX className="w-4 h-4" />}
+              </button>
+
+              {/* Theme Toggle */}
+              <button 
+                onClick={() => setLightMode(!lightMode)}
+                className="p-2.5 rounded-lg bg-soccer-dark border border-soccer-border hover:bg-soccer-card transition text-soccer-muted"
+                title="Toggle Light/Dark Mode"
+              >
+                {lightMode ? <Moon className="w-4 h-4 text-indigo-500" /> : <Sun className="w-4 h-4 text-soccer-gold" />}
+              </button>
+
+              {/* Refresh Button */}
+              <button 
+                onClick={() => {
+                  addLog("Manual refresh triggered...");
+                  fetch(API_URL + '/refresh', { method: 'POST' });
+                }}
+                className="p-2.5 rounded-lg bg-soccer-dark border border-soccer-border hover:bg-soccer-card transition text-soccer-muted"
+                title="Refresh scores from server"
+              >
+                <RotateCcw className="w-4 h-4" />
+              </button>
+
+              {/* Admin Toggle */}
+              <button 
+                onClick={() => setShowAdmin(!showAdmin)}
+                className={`flex items-center space-x-1.5 px-3 py-2 rounded-lg text-xs font-semibold border transition ${showAdmin ? 'bg-soccer-gold text-gray-900 border-soccer-gold' : 'bg-soccer-dark border-soccer-border hover:bg-soccer-card text-soccer-muted'}`}
+              >
+                <Settings className="w-3.5 h-3.5" />
+                <span>Simulate Hub</span>
+              </button>
+
+              {/* Collapse Button */}
+              <button 
+                onClick={() => setHeaderCollapsed(true)}
+                className="p-2.5 rounded-lg bg-soccer-dark border border-soccer-border hover:bg-soccer-card transition text-soccer-muted"
+                title="Collapse Header"
+              >
+                <ChevronRight className="w-4 h-4 -rotate-90" />
+              </button>
             </div>
           </div>
-
-          <div className="flex items-center flex-wrap gap-2 md:gap-3">
-            {/* Status indicator */}
-            <div className="flex items-center space-x-1.5 bg-soccer-dark/50 border border-soccer-border px-3 py-1.5 rounded-lg text-xs">
-              <span className={`w-2 h-2 rounded-full ${connected ? 'bg-soccer-accent' : 'bg-soccer-live'}`} />
-              <span className="text-soccer-muted font-medium">{connected ? 'Live Connected' : 'Connecting...'}</span>
-            </div>
-
-            {/* Sound Toggle */}
-            <button 
-              onClick={() => setSoundEnabled(!soundEnabled)}
-              className="p-2.5 rounded-lg bg-soccer-dark border border-soccer-border hover:bg-soccer-card transition text-soccer-muted"
-              title="Toggle sound effects"
-            >
-              {soundEnabled ? <Volume2 className="w-4 h-4 text-soccer-accent" /> : <VolumeX className="w-4 h-4" />}
-            </button>
-
-            {/* Theme Toggle */}
-            <button 
-              onClick={() => setLightMode(!lightMode)}
-              className="p-2.5 rounded-lg bg-soccer-dark border border-soccer-border hover:bg-soccer-card transition text-soccer-muted"
-              title="Toggle Light/Dark Mode"
-            >
-              {lightMode ? <Moon className="w-4 h-4 text-indigo-500" /> : <Sun className="w-4 h-4 text-soccer-gold" />}
-            </button>
-
-            {/* Refresh Button */}
-            <button 
-              onClick={() => {
-                addLog("Manual refresh triggered...");
-                fetch(API_URL + '/refresh', { method: 'POST' });
-              }}
-              className="p-2.5 rounded-lg bg-soccer-dark border border-soccer-border hover:bg-soccer-card transition text-soccer-muted"
-              title="Refresh scores from server"
-            >
-              <RotateCcw className="w-4 h-4" />
-            </button>
-
-            {/* Admin Toggle */}
-            <button 
-              onClick={() => setShowAdmin(!showAdmin)}
-              className={`flex items-center space-x-1.5 px-3 py-2 rounded-lg text-xs font-semibold border transition ${showAdmin ? 'bg-soccer-gold text-gray-900 border-soccer-gold' : 'bg-soccer-dark border-soccer-border hover:bg-soccer-card text-soccer-muted'}`}
-            >
-              <Settings className="w-3.5 h-3.5" />
-              <span>Simulate Hub</span>
-            </button>
-          </div>
-        </div>
-      </header>
+        </header>
+      )}
 
       {/* Main Container */}
       <main className="flex-grow max-w-7xl w-full mx-auto p-4 flex flex-col gap-4">
@@ -427,7 +450,7 @@ export default function App() {
         </div>
 
         {/* Live Matches Quick Banner */}
-        {matches.some(m => m.status === 'LIVE') && (
+        {!headerCollapsed && matches.some(m => m.status === 'LIVE') && (
           <div className="bg-soccer-live/10 border border-soccer-live/25 rounded-xl p-3 flex items-center justify-between animate-pulse">
             <div className="flex items-center space-x-2.5">
               <span className="relative flex h-3 w-3">
